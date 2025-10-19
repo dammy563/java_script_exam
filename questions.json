@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "question": "What is the capital of France?",
+    "options": ["Berlin", "Madrid", "Paris", "Lisbon"],
+    "answer": "Paris"
+  },
+  {
+    "id": 2,
+    "question": "Who wrote the play 'Romeo and Juliet'?",
+    "options": ["William Wordsworth", "William Shakespeare", "John Milton", "Charles Dickens"],
+    "answer": "William Shakespeare"
+  },
+  {
+    "id": 3,
+    "question": "What is the largest planet in our Solar System?",
+    "options": ["Earth", "Jupiter", "Mars", "Saturn"],
+    "answer": "Jupiter"
+  },
+  {
+    "id": 4,
+    "question": "Which element has the chemical symbol 'O'?",
+    "options": ["Oxygen", "Gold", "Osmium", "Ozone"],
+    "answer": "Oxygen"
+  },
+  {
+    "id": 5,
+    "question": "In which year did World War II end?",
+    "options": ["1945", "1939", "1918", "1965"],
+    "answer": "1945"
+  },
+  {
+    "id": 6,
+    "question": "What is the boiling point of water at sea level?",
+    "options": ["90°C", "100°C", "110°C", "120°C"],
+    "answer": "100°C"
+  },
+  {
+    "id": 7,
+    "question": "Which continent is known as the 'Dark Continent'?",
+    "options": ["Asia", "Africa", "Europe", "South America"],
+    "answer": "Africa"
+  },
+  {
+    "id": 8,
+    "question": "Who painted the Mona Lisa?",
+    "options": ["Pablo Picasso", "Leonardo da Vinci", "Vincent van Gogh", "Michelangelo"],
+    "answer": "Leonardo da Vinci"
+  },
+  {
+    "id": 9,
+    "question": "What is the smallest prime number?",
+    "options": ["1", "2", "3", "5"],
+    "answer": "2"
+  },
+  {
+    "id": 10,
+    "question": "Which ocean is the largest?",
+    "options": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+    "answer": "Pacific Ocean"
+  },
+  {
+    "id": 11,
+    "question": "Who developed the theory of relativity?",
+    "options": ["Isaac Newton", "Albert Einstein", "Nikola Tesla", "Galileo Galilei"],
+    "answer": "Albert Einstein"
+  },
+  {
+    "id": 12,
+    "question": "Which gas do plants absorb during photosynthesis?",
+    "options": ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"],
+    "answer": "Carbon Dioxide"
+  },
+  {
+    "id": 13,
+    "question": "What is the currency of Japan?",
+    "options": ["Yuan", "Yen", "Won", "Ringgit"],
+    "answer": "Yen"
+  },
+  {
+    "id": 14,
+    "question": "Which language has the most native speakers in the world?",
+    "options": ["English", "Spanish", "Mandarin Chinese", "Hindi"],
+    "answer": "Mandarin Chinese"
+  },
+  {
+    "id": 15,
+    "question": "Who was the first person to step on the Moon?",
+    "options": ["Buzz Aldrin", "Neil Armstrong", "Yuri Gagarin", "Michael Collins"],
+    "answer": "Neil Armstrong"
+  },
+  {
+    "id": 16,
+    "question": "What is the largest mammal in the world?",
+    "options": ["Elephant", "Blue Whale", "Giraffe", "Orca"],
+    "answer": "Blue Whale"
+  },
+  {
+    "id": 17,
+    "question": "Which planet is known as the Red Planet?",
+    "options": ["Venus", "Mars", "Mercury", "Neptune"],
+    "answer": "Mars"
+  },
+  {
+    "id": 18,
+    "question": "What is the square root of 64?",
+    "options": ["6", "7", "8", "9"],
+    "answer": "8"
+  },
+  {
+    "id": 19,
+    "question": "Which instrument measures atmospheric pressure?",
+    "options": ["Thermometer", "Barometer", "Hygrometer", "Anemometer"],
+    "answer": "Barometer"
+  },
+  {
+    "id": 20,
+    "question": "Who is known as the 'Father of Computers'?",
+    "options": ["Alan Turing", "Charles Babbage", "Bill Gates", "Steve Jobs"],
+    "answer": "Charles Babbage"
+  }
+]

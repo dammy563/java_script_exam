@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dynamic Quiz Wizard</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7c3aed;--muted:#94a3b8;--success:#16a34a;--danger:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#071024 0%, #0b1220 100%);color:#e6eef8;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+    .container{width:100%;max-width:920px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(2,6,23,0.7);border:1px solid rgba(255,255,255,0.03)}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    header h1{font-size:20px;margin:0}
+    .timer{font-weight:700;background:linear-gradient(90deg,var(--accent),#4c1d95);padding:8px 12px;border-radius:10px;color:white}
+    .meta{display:flex;gap:12px;align-items:center}
+    .card{background:rgba(255,255,255,0.02);padding:20px;border-radius:12px}
+    .progress{height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;margin-bottom:12px}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#06b6d4);width:0%}
+    .question-title{font-size:18px;margin:0 0 12px}
+    .options{display:grid;gap:10px}
+    .option{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);cursor:pointer;display:flex;align-items:center;gap:12px}
+    .option input{accent-color:var(--accent)}
+    .controls{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+    button{background:var(--accent);border:0;padding:10px 14px;border-radius:10px;color:white;font-weight:600;cursor:pointer}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+    button:disabled{opacity:0.45;cursor:not-allowed}
+    .small{font-size:13px;color:var(--muted)}
+    .results{padding:16px;border-radius:10px;background:linear-gradient(180deg, rgba(10,20,30,0.4), rgba(5,10,20,0.3));margin-top:14px}
+    .result-item{display:flex;justify-content:space-between;padding:10px;border-radius:8px;margin-bottom:8px}
+    .correct{color:var(--success);font-weight:700}
+    .wrong{color:var(--danger);font-weight:700}
+    .center{display:flex;align-items:center;justify-content:center}
+    @media (max-width:640px){.container{padding:16px}}
+  </style>
+</head>
+<body>
+  <div class="container" role="application">
+    <header>
+      <h1>Quiz Wizard — Randomized</h1>
+      <div class="meta">
+        <div class="small">Questions: <span id="totalQuestions">0</span></div>
+        <div class="timer" id="timer">60:00</div>
+      </div>
+    </header>
+
+    <main class="card" id="quizCard">
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+      <section id="wizard">
+        <!-- dynamic content inserted here -->
+        <div class="center small" id="startScreen">
+          <div>
+            <p style="margin:0 0 12px">This quiz will select <strong id="pickCount">10</strong> random questions from the question bank. You have <strong>60 minutes</strong>. Navigate with <em>Next</em> and <em>Previous</em>.</p>
+            <div class="center" style="gap:10px">
+              <button id="startBtn">Start Quiz</button>
+              <button class="secondary" id="changeCountBtn">Choose different count</button>
+            </div>
+            <div style="margin-top:12px" class="small">Tip: The quiz auto-submits when time runs out.</div>
+          </div>
+        </div>
+
+        <div id="questionScreen" style="display:none">
+          <h2 class="question-title" id="questionText">Question text</h2>
+          <div class="options" id="optionsList" role="radiogroup" aria-labelledby="questionText"></div>
+
+          <div class="controls">
+            <div>
+              <button class="secondary" id="prevBtn">Previous</button>
+              <button class="secondary" id="nextBtn">Next</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="small">Question <span id="currentIndex">1</span> of <span id="totalShown">10</span></div>
+              <button id="submitBtn">Submit Quiz</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="resultScreen" style="display:none">
+          <div class="results" id="resultsBox"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <div class="small" id="scoreSummary"></div>
+            <div>
+              <button id="retryBtn">Retry</button>
+              <button class="secondary" id="downloadBtn">Download Results</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- <footer style="margin-top:12px;text-align:center;font-size:12px;color:var(--muted)"> Answers are graded immediately after submission.</footer> -->
+  </div>
+
+  <script>
+    // ----------------------- Question bank (embedded fallback) -----------------------
+    const QUESTIONS = [
+  {"id":1,"question":"What is the capital of France?","options":["Berlin","Madrid","Paris","Lisbon"],"answer":"Paris"},
+  {"id":2,"question":"Who wrote the play 'Romeo and Juliet'?","options":["William Wordsworth","William Shakespeare","John Milton","Charles Dickens"],"answer":"William Shakespeare"},
+  {"id":3,"question":"What is the largest planet in our Solar System?","options":["Earth","Jupiter","Mars","Saturn"],"answer":"Jupiter"},
+  {"id":4,"question":"Which element has the chemical symbol 'O'?","options":["Oxygen","Gold","Osmium","Ozone"],"answer":"Oxygen"},
+  {"id":5,"question":"In which year did World War II end?","options":["1945","1939","1918","1965"],"answer":"1945"},
+  {"id":6,"question":"What is the boiling point of water at sea level?","options":["90°C","100°C","110°C","120°C"],"answer":"100°C"},
+  {"id":7,"question":"Which continent is known as the 'Dark Continent'?","options":["Asia","Africa","Europe","South America"],"answer":"Africa"},
+  {"id":8,"question":"Who painted the Mona Lisa?","options":["Pablo Picasso","Leonardo da Vinci","Vincent van Gogh","Michelangelo"],"answer":"Leonardo da Vinci"},
+  {"id":9,"question":"What is the smallest prime number?","options":["1","2","3","5"],"answer":"2"},
+  {"id":10,"question":"Which ocean is the largest?","options":["Atlantic Ocean","Indian Ocean","Arctic Ocean","Pacific Ocean"],"answer":"Pacific Ocean"},
+  {"id":11,"question":"Who developed the theory of relativity?","options":["Isaac Newton","Albert Einstein","Nikola Tesla","Galileo Galilei"],"answer":"Albert Einstein"},
+  {"id":12,"question":"Which gas do plants absorb during photosynthesis?","options":["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"],"answer":"Carbon Dioxide"},
+  {"id":13,"question":"What is the currency of Japan?","options":["Yuan","Yen","Won","Ringgit"],"answer":"Yen"},
+  {"id":14,"question":"Which language has the most native speakers in the world?","options":["English","Spanish","Mandarin Chinese","Hindi"],"answer":"Mandarin Chinese"},
+  {"id":15,"question":"Who was the first person to step on the Moon?","options":["Buzz Aldrin","Neil Armstrong","Yuri Gagarin","Michael Collins"],"answer":"Neil Armstrong"},
+  {"id":16,"question":"What is the largest mammal in the world?","options":["Elephant","Blue Whale","Giraffe","Orca"],"answer":"Blue Whale"},
+  {"id":17,"question":"Which planet is known as the Red Planet?","options":["Venus","Mars","Mercury","Neptune"],"answer":"Mars"},
+  {"id":18,"question":"What is the square root of 64?","options":["6","7","8","9"],"answer":"8"},
+  {"id":19,"question":"Which instrument measures atmospheric pressure?","options":["Thermometer","Barometer","Hygrometer","Anemometer"],"answer":"Barometer"},
+  {"id":20,"question":"Who is known as the 'Father of Computers'?","options":["Alan Turing","Charles Babbage","Bill Gates","Steve Jobs"],"answer":"Charles Babbage"}
+];
+    // ----------------------- App state -----------------------
+    let picked = []; // questions selected for this run
+    let answers = {}; // {index: chosenOption}
+    let current = 0;
+    let totalPick = 10; // default
+    let timerSeconds = 60 * 60; // 60 minutes
+    let timerInterval = null;
+    const totalQuestionsEl = document.getElementById('totalQuestions');
+    const pickCountEl = document.getElementById('pickCount');
+    const startBtn = document.getElementById('startBtn');
+    const changeCountBtn = document.getElementById('changeCountBtn');
+    const startScreen = document.getElementById('startScreen');
+    const questionScreen = document.getElementById('questionScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const questionText = document.getElementById('questionText');
+    const optionsList = document.getElementById('optionsList');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const currentIndex = document.getElementById('currentIndex');
+    const totalShown = document.getElementById('totalShown');
+    const progressBar = document.getElementById('progressBar');
+    const timerEl = document.getElementById('timer');
+    const resultsBox = document.getElementById('resultsBox');
+    const scoreSummary = document.getElementById('scoreSummary');
+    const retryBtn = document.getElementById('retryBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // display meta
+    totalQuestionsEl.textContent = QUESTIONS.length;
+    pickCountEl.textContent = totalPick;
+
+    // helper: shuffle
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    function prepareQuiz(){
+      // pick random questions
+      const pool = shuffle(QUESTIONS).slice(0, Math.min(totalPick, QUESTIONS.length));
+      picked = pool.map(q => ({...q}));
+      answers = {};
+      current = 0;
+      document.getElementById('totalShown').textContent = picked.length;
+      document.getElementById('currentIndex').textContent = 1;
+      updateProgress();
+    }
+
+    function renderQuestion(index){
+      const q = picked[index];
+      questionText.textContent = q.question;
+      optionsList.innerHTML = '';
+      q.options.forEach((opt, i)=>{
+        const id = `opt-${index}-${i}`;
+        const label = document.createElement('label');
+        label.className = 'option';
+        label.setAttribute('for', id);
+        label.innerHTML = `\n          <input type="radio" name="answer" id="${id}" value="${opt}" ${answers[index]===opt? 'checked':''} />\n          <div>${opt}</div>\n        `;
+        // clicking the label should set answer
+        label.addEventListener('click', ()=>{
+          answers[index] = opt;
+          // visually ensure selected
+          const inputs = optionsList.querySelectorAll('input');
+          inputs.forEach(inp=>{inp.checked = inp.value===opt});
+        });
+        optionsList.appendChild(label);
+      });
+      // update nav buttons
+      prevBtn.disabled = index===0;
+      nextBtn.disabled = index===picked.length-1;
+      document.getElementById('currentIndex').textContent = index+1;
+      // enable submit always, but user may not have answered all
+    }
+
+    function updateProgress(){
+      const filled = Math.round(((current)/(picked.length))*100);
+      progressBar.style.width = `${filled}%`;
+    }
+
+    // Timer functions
+    function formatTime(s){
+      const mm = Math.floor(s/60).toString().padStart(2,'0');
+      const ss = (s%60).toString().padStart(2,'0');
+      return `${mm}:${ss}`;
+    }
+
+    function startTimer(){
+      clearInterval(timerInterval);
+      timerSeconds = 60*60; // restart 60 minutes
+      timerEl.textContent = formatTime(timerSeconds);
+      timerInterval = setInterval(()=>{
+        timerSeconds--;
+        timerEl.textContent = formatTime(timerSeconds);
+        if(timerSeconds<=0){
+          clearInterval(timerInterval);
+          alert('Time is up! Submitting your quiz.');
+          submitQuiz();
+        }
+      },1000);
+    }
+
+    // submit and grade
+    function submitQuiz(){
+      clearInterval(timerInterval);
+      // grade
+      let correct = 0;
+      resultsBox.innerHTML = '';
+      picked.forEach((q, idx)=>{
+        const given = answers[idx] || null;
+        const isCorrect = given === q.answer;
+        if(isCorrect) correct++;
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.innerHTML = `\n          <div style="max-width:75%">\n            <div style="font-weight:600">Q${idx+1}. ${q.question}</div>\n            <div class="small">Your answer: <strong>${given? given : '<em>Unanswered</em>'}</strong></div>\n            <div class="small">Correct answer: <strong>${q.answer}</strong></div>\n          </div>\n          <div class="${isCorrect? 'correct':'wrong'}">${isCorrect? 'Correct':'Wrong'}</div>\n        `;
+        resultsBox.appendChild(item);
+      });
+      const scorePct = Math.round((correct / picked.length) * 100);
+      scoreSummary.textContent = `Score: ${correct} / ${picked.length} — ${scorePct}%`;
+      // switch screens
+      questionScreen.style.display = 'none';
+      resultScreen.style.display = 'block';
+      updateProgress();
+    }
+
+    // download results as JSON
+    function downloadResults(){
+      const payload = {timestamp: new Date().toISOString(), total: picked.length, answers, questions: picked};
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'quiz-results.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // event listeners
+    startBtn.addEventListener('click', ()=>{
+      totalPick = Math.min(totalPick, QUESTIONS.length);
+      prepareQuiz();
+      startScreen.style.display = 'none';
+      questionScreen.style.display = 'block';
+      resultScreen.style.display = 'none';
+      renderQuestion(0);
+      startTimer();
+    });
+
+    changeCountBtn.addEventListener('click', ()=>{
+      const val = prompt(`How many questions would you like? (max ${QUESTIONS.length})`, totalPick);
+      const n = Number(val);
+      if(!Number.isInteger(n) || n<1 || n>QUESTIONS.length){ alert('Invalid number'); return; }
+      totalPick = n; pickCountEl.textContent = totalPick; document.getElementById('totalShown').textContent = totalPick;
+    });
+
+    prevBtn.addEventListener('click', ()=>{
+      if(current>0){ current--; renderQuestion(current); updateProgress(); }
+    });
+    nextBtn.addEventListener('click', ()=>{
+      if(current < picked.length-1){ current++; renderQuestion(current); updateProgress(); }
+    });
+    submitBtn.addEventListener('click', ()=>{
+      if(!confirm('Submit quiz now?')) return;
+      submitQuiz();
+    });
+    retryBtn.addEventListener('click', ()=>{
+      // restart with same count
+      prepareQuiz();
+      startScreen.style.display = 'none';
+      questionScreen.style.display = 'block';
+      resultScreen.style.display = 'none';
+      renderQuestion(0);
+      startTimer();
+    });
+    downloadBtn.addEventListener('click', downloadResults);
+
+    // ensure selecting via keyboard updates answers too (delegation)
+    optionsList.addEventListener('change', (e)=>{
+      const checked = optionsList.querySelector('input:checked');
+      if(checked) answers[current] = checked.value;
+    });
+
+    // keyboard navigation
+    document.addEventListener('keydown', (e)=>{
+      if(questionScreen.style.display==='block'){
+        if(e.key==='ArrowRight') nextBtn.click();
+        if(e.key==='ArrowLeft') prevBtn.click();
+      }
+    });
+
+    // expose for debugging (optional)
+    window.__quiz = {QUESTIONS};
+  </script>
+</body>
+</html>
